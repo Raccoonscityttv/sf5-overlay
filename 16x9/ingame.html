@@ -62,6 +62,7 @@
   function el(tag,cls,css,html){var e=document.createElement(tag);if(cls)e.className=cls;if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e;}
   var W=460,H=259,X=1420,Y=781,SIDE='r',rcp,cap,bub,bubt,bw,tail;
   function build(){
+    if(sndOn())sndLoad();
     root.innerHTML='';
     var pos=FD.framePos||'unten rechts'; W=+FD.camW||460; H=Math.round(W*9/16);
     var c=CAMS[pos]||CAMS['unten rechts']; SIDE=pos.indexOf('links')>=0?'l':'r';
@@ -106,8 +107,15 @@
   function ticker(){if(FD.showTicker===false||!cap)return;
     var L=['LIVE!'];if(latest.f)L.push('FOLLOWER: '+up(latest.f));if(latest.s)L.push('SUB: '+up(latest.s));if(latest.t)L.push('SPENDE: '+up(latest.t));
     tick=(tick+1)%L.length;var t=L[tick];cap.classList.remove('flip');void cap.offsetWidth;cap.classList.add('flip');setTimeout(function(){cap.textContent=t;},160);}
+  // Töne zur Sprechblase: StayFocu5ed-Sounds aus dem Ordner sounds, eigene Sounds über die Felder „Eigener Sound“
+  var SK={love:'follow',hype:'sub',heart:'resub',glow:'gift',coffee:'tip',cool:'cheer',wave:'raid'},AUD={};
+  function sndOn(){return FD.sounds!==false;}
+  function sndSrc(s){return FD['snd_'+s]||('../sounds/'+s+'.mp3?v=1');}
+  function sndLoad(){Object.keys(SK).forEach(function(k){var s=SK[k],src=sndSrc(s);if(AUD[s]&&AUD[s].sfSrc===src)return;var a=new Audio();a.preload='auto';a.src=src;a.sfSrc=src;AUD[s]=a;});}
+  function sound(k){var s=SK[k];if(!s||!sndOn())return;if(!AUD[s])sndLoad();var a=AUD[s];if(!a)return;
+    try{a.pause();a.currentTime=0;a.volume=Math.max(0,Math.min(1,(FD.volume==null?70:+FD.volume)/100));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
   function say(text,k){
-    if(!bub)return;bubt.textContent=text;bub.classList.remove('hide');void bub.offsetWidth;bub.classList.add('show');
+    if(!bub)return;bubt.textContent=text;bub.classList.remove('hide');void bub.offsetWidth;bub.classList.add('show');sound(k);
     setTimeout(function(){pose(k);},260);
     setTimeout(function(){bub.classList.remove('show');bub.classList.add('hide');setTimeout(function(){pose('peek_top');},250);
       setTimeout(function(){busy=false;next();},900);},(+FD.showSec||6)*1000);}
@@ -135,6 +143,9 @@
     if(l==='widget-button'&&e&&e.field==='testEvents'){
       [['follower-latest',{name:'nova_fps'}],['subscriber-latest',{name:'pilot_leo',amount:1}],['tip-latest',{name:'kaffeetasse',amount:5}],
        ['raid-latest',{name:'tower_ulm',amount:42}]].forEach(function(x){onEvent(x[0],x[1]);});return;}
+    if(l==='widget-button'&&e&&e.field==='testMore'){
+      [['subscriber-latest',{name:'pilot_leo',amount:7}],['subscriber-latest',{name:'nova_fps',gifted:true,sender:'tower_ulm'}],['cheer-latest',{name:'kaffeetasse',amount:500}]]
+        .forEach(function(x){onEvent(x[0],x[1]);});return;}
     onEvent(l,e);});
 })();
 </script>
